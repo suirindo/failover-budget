@@ -11,6 +11,25 @@ class TestReadmeBadges(unittest.TestCase):
     instead of a badge. The shields.io GitHub endpoints return real SVG.
     """
 
+    def test_all_readme_badges_point_at_image_endpoints(self):
+        text = Path('README.md').read_text(encoding='utf-8')
+        badges = re.findall(r'!\[([^\]]*)\]\(([^)\s]+)\)', text)
+        self.assertTrue(badges, 'README.md has no image badges')
+        non_shields = {
+            'https://github.com/rahmankhanjohn/failover-budget'
+            '/actions/workflows/test.yml/badge.svg',
+            'https://hub.xerj.org/contributors/rahmankhanjohn/badge.svg',
+            'https://gitmanual.com/rahmankhanjohn/failover-budget/badge.svg',
+        }
+        for label, url in badges:
+            with self.subTest(label=label):
+                self.assertTrue(
+                    url in non_shields
+                    or re.match(r'https://img\.shields\.io/(?:badge|github)/[^/?#]+', url),
+                    '%s badge image points at %s. Use a Shields image endpoint '
+                    'or an approved non-Shields badge URL.' % (label, url),
+                )
+
     def test_dynamic_badges_point_at_shield_image_endpoints(self):
         text = Path('README.md').read_text(encoding='utf-8')
         cases = {
